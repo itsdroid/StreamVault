@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, MessageCircle, Share, Bookmark, Play, Pause, Volume2, VolumeX, X, Send } from 'lucide-react'
 import GlassCard from '../ui/GlassCard.jsx'
 import api from '../utils/api'
 
 function VideoFeed() {
+  const navigate = useNavigate()
   const [currentVideo, setCurrentVideo] = useState(0)
   const [likedVideos, setLikedVideos] = useState(new Set())
   const [savedVideos, setSavedVideos] = useState(new Set())
@@ -24,16 +26,12 @@ function VideoFeed() {
 
   const fetchVideos = async () => {
     try {
-      // Fetch reels from the new API endpoint
-      const response = await api.get('/food/reels')
+      const response = await api.get('/food/reels?limit=50')
       const data = response.data
-      // Support both shapes: { reels: [...] } and [...]
       const reels = Array.isArray(data) ? data : (data.reels || data.videos || [])
-      console.log('Fetched reels:', reels)
       setVideos(reels)
     } catch (error) {
       console.error('Error fetching reels:', error)
-      // If no reels exist, show empty state
       setVideos([])
     } finally {
       setLoading(false)
@@ -275,27 +273,46 @@ function VideoFeed() {
     videoRef.current.muted = isMuted
   }, [isMuted])
 
+  // Require login to stream videos
+  if (!localStorage.getItem('token')) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <Play size={48} className="mx-auto mb-4 text-slate-500" />
+          <h2 className="text-xl font-semibold text-slate-200 mb-2">Sign in to stream</h2>
+          <p className="text-slate-500 mb-6">Videos are only available to signed-in users.</p>
+          <button
+            onClick={() => navigate('/auth')}
+            className="px-6 py-3 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium"
+          >
+            Sign in
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-black">
-        <div className="text-white text-xl">Loading videos...</div>
+      <div className="h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-slate-400">Loading media...</div>
       </div>
     )
   }
 
   if (videos.length === 0) {
     return (
-      <div className="h-screen flex items-center justify-center bg-black">
-        <div className="text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">No videos available</h2>
-          <p className="text-white/70">Check back later for food videos!</p>
+      <div className="h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-center text-slate-400">
+          <h2 className="text-xl font-semibold text-slate-300 mb-2">No media files</h2>
+          <p className="text-slate-500">Check back later for new content.</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-black" onWheel={onWheel} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="h-screen overflow-hidden bg-slate-950" onWheel={onWheel} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="relative h-full">
         {/* Video Container */}
         <div className="relative h-full">
@@ -353,8 +370,7 @@ function VideoFeed() {
 
               {/* Video Info */}
               <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                <h3 className="text-xl font-semibold mb-2">{videos[currentVideo].title}</h3>
-                <p className="text-white/80 mb-2">{videos[currentVideo].restaurant}</p>
+                <h3 className="text-xl font-semibold mb-2">{videos[currentVideo].title || videos[currentVideo].foodItem?.name}</h3>
                 <p className="text-white/70 text-sm mb-4">{videos[currentVideo].description}</p>
 
                 {/* Hashtags */}
@@ -376,20 +392,14 @@ function VideoFeed() {
                   </div>
                 )}
 
-                {/* Food Item Info */}
+                {/* Media Item Info */}
                 {videos[currentVideo].foodItem && (
-                  <div className="mb-4 p-3 rounded-xl bg-white/10 backdrop-blur-sm">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-semibold">{videos[currentVideo].foodItem.name}</h4>
-                        <p className="text-sm text-white/70">{videos[currentVideo].foodItem.ingredients}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-lg font-bold">${videos[currentVideo].foodItem.price}</p>
-                        <button className="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition-all text-sm">
-                          Order Now
-                        </button>
-                      </div>
+                  <div className="mb-4 p-3 rounded-xl bg-slate-800/60 backdrop-blur-sm border border-slate-700/50">
+                    <div>
+                      <h4 className="font-semibold text-slate-200">{videos[currentVideo].foodItem.name}</h4>
+                      {videos[currentVideo].foodItem.ingredients && (
+                        <p className="text-sm text-slate-400">{videos[currentVideo].foodItem.ingredients}</p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -407,7 +417,7 @@ function VideoFeed() {
                       size={20}
                       fill={likedVideos.has(videos[currentVideo].id) ? 'currentColor' : 'none'}
                     />
-                    {videos[currentVideo].likes + (likedVideos.has(videos[currentVideo].id) ? 1 : 0)}
+                    {videos[currentVideo].likes ?? 0}
                   </button>
 
                   <button
@@ -457,8 +467,8 @@ function VideoFeed() {
         {/* Navigation indicator removed as per request */}
 
         {/* Scroll Instructions */}
-        <div className="absolute bottom-4 right-4 text-white/60 text-sm">
-          Scroll to navigate
+        <div className="absolute bottom-4 right-4 text-slate-500 text-sm">
+          Scroll to browse
         </div>
       </div>
 
@@ -476,12 +486,12 @@ function VideoFeed() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-md max-h-[80vh] bg-black/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden"
+              className="w-full max-w-md max-h-[80vh] bg-slate-900 backdrop-blur-xl rounded-xl border border-slate-700 overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-white/10">
-                <h3 className="text-lg font-semibold text-white">Comments</h3>
+              <div className="flex items-center justify-between p-4 border-b border-slate-700">
+                <h3 className="text-lg font-semibold text-slate-200">Comments</h3>
                 <button
                   onClick={() => setShowComments(false)}
                   className="p-2 rounded-full hover:bg-white/10 transition-all"
@@ -508,7 +518,7 @@ function VideoFeed() {
                 ))}
 
                 {(!comments[videos[currentVideo].id] || comments[videos[currentVideo].id].length === 0) && (
-                  <div className="text-center text-white/60 py-8">
+                  <div className="text-center text-slate-500 py-8">
                     <MessageCircle size={32} className="mx-auto mb-2 opacity-50" />
                     <p>No comments yet</p>
                     <p className="text-sm">Be the first to comment!</p>
@@ -517,7 +527,7 @@ function VideoFeed() {
               </div>
 
               {/* Comment Input */}
-              <div className="p-4 border-t border-white/10">
+              <div className="p-4 border-t border-slate-700">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold text-sm">
                     Y

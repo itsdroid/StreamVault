@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Plus, Edit, Trash2, Eye, Star, Clock, DollarSign, Upload, X, Video, Image, Save, Building2, Hash, MapPin } from 'lucide-react'
 import GlassCard from '../ui/GlassCard.jsx'
 import api from '../utils/api'
 
 function PartnerDashboard() {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('dashboard')
   const [showAddFood, setShowAddFood] = useState(false)
   const [showAddReel, setShowAddReel] = useState(false)
@@ -17,7 +19,6 @@ function PartnerDashboard() {
   const [newFood, setNewFood] = useState({
     foodname: '',
     description: '',
-    price: '',
     category: '',
     ingredients: '',
     image: null,
@@ -27,7 +28,6 @@ function PartnerDashboard() {
   const [newReel, setNewReel] = useState({
     foodname: '',
     description: '',
-    price: '',
     category: '',
     ingredients: '',
     video: null,
@@ -51,8 +51,19 @@ function PartnerDashboard() {
     totalFoods: 0
   }
 
+  // Admin only: redirect non-partners
+  useEffect(() => {
+    const userType = localStorage.getItem('userType')
+    const token = localStorage.getItem('token')
+    if (!token || userType !== 'partner') {
+      navigate('/')
+      return
+    }
+  }, [navigate])
+
   // Fetch data from backend
   useEffect(() => {
+    if (localStorage.getItem('userType') !== 'partner') return
     fetchFoodItems()
     fetchPartnerProfile()
     fetchDashboardStats()
@@ -215,16 +226,10 @@ function PartnerDashboard() {
         return
       }
 
-      if (!newFood.price || isNaN(parseFloat(newFood.price))) {
-        alert('Please enter a valid price')
-        setLoading(false)
-        return
-      }
-
       const formData = new FormData()
       formData.append('foodname', newFood.foodname)
       formData.append('description', newFood.description)
-      formData.append('price', parseFloat(newFood.price) || 0)
+      formData.append('price', 0)
       formData.append('category', newFood.category)
       formData.append('ingredients', newFood.ingredients)
       formData.append('isAvailable', newFood.isAvailable)
@@ -247,7 +252,6 @@ function PartnerDashboard() {
       setNewFood({
         foodname: '',
         description: '',
-        price: '',
         category: '',
         ingredients: '',
         image: null,
@@ -285,16 +289,10 @@ function PartnerDashboard() {
         return
       }
 
-      if (!newReel.price || isNaN(parseFloat(newReel.price))) {
-        alert('Please enter a valid price')
-        setLoading(false)
-        return
-      }
-
       const formData = new FormData()
       formData.append('foodname', newReel.foodname)
       formData.append('description', newReel.description)
-      formData.append('price', parseFloat(newReel.price) || 0)
+      formData.append('price', 0)
       formData.append('category', newReel.category)
       formData.append('ingredients', newReel.ingredients)
       formData.append('hashtags', newReel.hashtags)
@@ -320,7 +318,6 @@ function PartnerDashboard() {
       setNewReel({
         foodname: '',
         description: '',
-        price: '',
         category: '',
         ingredients: '',
         video: null,
@@ -355,25 +352,25 @@ function PartnerDashboard() {
   }
 
   const tabs = [
-    { id: 'dashboard', name: 'Dashboard', icon: '📊' },
-    { id: 'restaurant', name: 'Restaurant', icon: '🏪' },
-    { id: 'foods', name: 'My Foods', icon: '🍽️' },
-    { id: 'reels', name: 'Food Reels', icon: '🎬' },
-    { id: 'orders', name: 'Orders', icon: '📋' },
+    { id: 'dashboard', name: 'Overview', icon: '📊' },
+    { id: 'restaurant', name: 'Collection', icon: '🏪' },
+    { id: 'foods', name: 'Items', icon: '📁' },
+    { id: 'reels', name: 'Media', icon: '🎬' },
+    { id: 'orders', name: 'Transfers', icon: '📋' },
     { id: 'analytics', name: 'Analytics', icon: '📈' }
   ]
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white">
+    <div className="min-h-screen bg-slate-950 text-slate-200">
       {/* Header */}
-      <div className="bg-black/20 backdrop-blur-xl border-b border-white/10 p-6">
+      <div className="bg-slate-900/60 backdrop-blur-xl border-b border-slate-800 p-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Partner Dashboard</h1>
-            <p className="text-white/70">
+            <h1 className="text-2xl font-bold text-slate-200">Provider Dashboard</h1>
+            <p className="text-slate-500 text-sm">
               {partnerProfile?.restaurant?.isRegistered
-                ? `Managing ${partnerProfile.restaurant.name}`
-                : 'Register your restaurant to get started'
+                ? `${partnerProfile.restaurant.name}`
+                : 'Register your collection to get started'
               }
             </p>
           </div>
@@ -381,25 +378,25 @@ function PartnerDashboard() {
             {!partnerProfile?.restaurant?.isRegistered && (
               <button
                 onClick={() => setShowRestaurantForm(true)}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-500/20 border border-blue-500/30 hover:bg-blue-500/30 transition-all"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-500/20 border border-blue-500/30 hover:bg-blue-500/30 text-blue-400 text-sm font-medium transition-all"
               >
-                <Building2 size={20} />
-                Register Restaurant
+                <Building2 size={18} />
+                Register Collection
               </button>
             )}
             <button
               onClick={() => setShowAddFood(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-200 text-sm font-medium transition-all"
             >
-              <Plus size={20} />
-              Add Food Item
+              <Plus size={18} />
+              Add Item
             </button>
             <button
               onClick={() => setShowAddReel(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 text-purple-400 text-sm font-medium transition-all"
             >
-              <Video size={20} />
-              Add Reel
+              <Video size={18} />
+              Add Media
             </button>
           </div>
         </div>
@@ -407,14 +404,14 @@ function PartnerDashboard() {
 
       <div className="max-w-7xl mx-auto p-6">
         {/* Tabs */}
-        <div className="flex gap-2 mb-8 overflow-x-auto">
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl whitespace-nowrap transition-all ${activeTab === tab.id
-                ? 'bg-white/20 text-white'
-                : 'bg-white/5 text-white/70 hover:bg-white/10'
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-all ${activeTab === tab.id
+                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                : 'bg-slate-800/50 text-slate-500 border border-slate-700 hover:bg-slate-700/50'
                 }`}
             >
               <span>{tab.icon}</span>
@@ -431,7 +428,7 @@ function PartnerDashboard() {
               <GlassCard className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-white/70 text-sm">Total Orders</p>
+                    <p className="text-slate-500 text-sm">Transfers</p>
                     <p className="text-2xl font-bold">{stats.totalOrders}</p>
                   </div>
                   <div className="p-3 rounded-full bg-blue-500/20">
@@ -443,8 +440,8 @@ function PartnerDashboard() {
               <GlassCard className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-white/70 text-sm">Total Revenue</p>
-                    <p className="text-2xl font-bold">${stats.totalRevenue}</p>
+                    <p className="text-slate-500 text-sm">Revenue (₹399/user)</p>
+                    <p className="text-2xl font-bold">₹{399 * (stats.totalOrders || 0)}</p>
                   </div>
                   <div className="p-3 rounded-full bg-green-500/20">
                     <DollarSign size={24} className="text-green-400" />
@@ -455,7 +452,7 @@ function PartnerDashboard() {
               <GlassCard className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-white/70 text-sm">Average Rating</p>
+                    <p className="text-slate-500 text-sm">Rating</p>
                     <p className="text-2xl font-bold">{stats.averageRating}</p>
                   </div>
                   <div className="p-3 rounded-full bg-yellow-500/20">
@@ -467,7 +464,7 @@ function PartnerDashboard() {
               <GlassCard className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-white/70 text-sm">Total Foods</p>
+                    <p className="text-slate-500 text-sm">Items</p>
                     <p className="text-2xl font-bold">{foodItems.length}</p>
                   </div>
                   <div className="p-3 rounded-full bg-purple-500/20">
@@ -479,7 +476,7 @@ function PartnerDashboard() {
 
             {/* Recent Orders */}
             <GlassCard className="p-6">
-              <h3 className="text-xl font-semibold mb-4">Recent Orders</h3>
+              <h3 className="text-lg font-semibold text-slate-200 mb-4">Recent Transfers</h3>
               <div className="space-y-3">
                 {recentOrders.length > 0 ? (
                   recentOrders.map((order) => (
@@ -501,8 +498,8 @@ function PartnerDashboard() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-white/60">
-                    <p>No recent orders</p>
+                  <div className="text-center py-8 text-slate-500">
+                    <p>No recent transfers</p>
                   </div>
                 )}
               </div>
@@ -513,23 +510,23 @@ function PartnerDashboard() {
         {/* Restaurant Tab */}
         {activeTab === 'restaurant' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-semibold">Restaurant Management</h2>
+            <h2 className="text-xl font-semibold text-slate-200">Collection Management</h2>
 
             {partnerProfile?.restaurant?.isRegistered ? (
               <GlassCard className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-semibold">Restaurant Information</h3>
+                  <h3 className="text-lg font-semibold text-slate-200">Collection Info</h3>
                   <button className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all">
                     <Edit size={18} />
                   </button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="text-white/70 text-sm">Restaurant Name</label>
+                    <label className="text-slate-500 text-sm">Name</label>
                     <p className="text-lg font-medium">{partnerProfile.restaurant.name}</p>
                   </div>
                   <div>
-                    <label className="text-white/70 text-sm">Cuisine Type</label>
+                    <label className="text-slate-500 text-sm">Type</label>
                     <p className="text-lg font-medium">{partnerProfile.restaurant.cuisine}</p>
                   </div>
                   <div>
@@ -550,14 +547,14 @@ function PartnerDashboard() {
               </GlassCard>
             ) : (
               <GlassCard className="p-6 text-center">
-                <Building2 size={64} className="mx-auto mb-4 text-white/50" />
-                <h3 className="text-xl font-semibold mb-2">No Restaurant Registered</h3>
-                <p className="text-white/70 mb-6">Register your restaurant to start adding food items and reels</p>
+                <Building2 size={48} className="mx-auto mb-4 text-slate-500" />
+                <h3 className="text-lg font-semibold text-slate-200 mb-2">No Collection</h3>
+                <p className="text-slate-500 text-sm mb-6">Register a collection to start adding items</p>
                 <button
                   onClick={() => setShowRestaurantForm(true)}
-                  className="px-6 py-3 rounded-xl bg-blue-500/20 border border-blue-500/30 hover:bg-blue-500/30 transition-all"
+                  className="px-5 py-2.5 rounded-lg bg-blue-500/20 border border-blue-500/30 hover:bg-blue-500/30 text-blue-400 font-medium transition-all"
                 >
-                  Register Restaurant
+                  Register Collection
                 </button>
               </GlassCard>
             )}
@@ -568,13 +565,13 @@ function PartnerDashboard() {
         {activeTab === 'foods' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold">My Food Items</h2>
+              <h2 className="text-xl font-semibold text-slate-200">Items</h2>
               <button
                 onClick={() => setShowAddFood(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-200 text-sm font-medium transition-all"
               >
                 <Plus size={18} />
-                Add Food
+                Add Item
               </button>
             </div>
 
@@ -589,7 +586,6 @@ function PartnerDashboard() {
                   <p className="text-white/60 text-sm mb-4 line-clamp-2">{food.description}</p>
 
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-bold">${food.price}</span>
                     <div className="flex items-center gap-1">
                       <Star size={16} className="text-yellow-400 fill-current" />
                       <span className="text-sm">{food.rating}</span>
@@ -628,13 +624,13 @@ function PartnerDashboard() {
         {activeTab === 'reels' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold">Food Reels</h2>
+              <h2 className="text-xl font-semibold text-slate-200">Media</h2>
               <button
                 onClick={() => setShowAddReel(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 text-purple-400 text-sm font-medium transition-all"
               >
                 <Video size={18} />
-                Add Reel
+                Add Media
               </button>
             </div>
 
@@ -653,7 +649,6 @@ function PartnerDashboard() {
                   <p className="text-white/60 text-sm mb-4 line-clamp-2">{reel.description}</p>
 
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-bold">${reel.price}</span>
                     <div className="flex items-center gap-1">
                       <Star size={16} className="text-yellow-400 fill-current" />
                       <span className="text-sm">{reel.likes || 0}</span>
@@ -701,7 +696,7 @@ function PartnerDashboard() {
           >
             <GlassCard className="p-8">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-semibold">Add New Food Item</h2>
+                <h2 className="text-xl font-semibold text-slate-200">Add New Item</h2>
                 <button
                   onClick={() => setShowAddFood(false)}
                   className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-all"
@@ -720,25 +715,6 @@ function PartnerDashboard() {
                       onChange={(e) => setNewFood(prev => ({ ...prev, foodname: e.target.value }))}
                       className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/50 focus:outline-none focus:border-white/30"
                       placeholder="Enter food name"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm text-white/80">Price *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={newFood.price}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        if (value === '' || (!isNaN(parseFloat(value)) && parseFloat(value) >= 0)) {
-                          setNewFood(prev => ({ ...prev, price: value }))
-                        }
-                      }}
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/50 focus:outline-none focus:border-white/30"
-                      placeholder="Enter price (e.g., 12.99)"
                       required
                     />
                   </div>
@@ -893,7 +869,7 @@ function PartnerDashboard() {
           >
             <GlassCard className="p-8">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-semibold">Register Restaurant</h2>
+                <h2 className="text-xl font-semibold text-slate-200">Register Collection</h2>
                 <button
                   onClick={() => setShowRestaurantForm(false)}
                   className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-all"
@@ -1026,7 +1002,7 @@ function PartnerDashboard() {
           >
             <GlassCard className="p-8">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-semibold">Add Food Reel</h2>
+                <h2 className="text-xl font-semibold text-slate-200">Add Media</h2>
                 <button
                   onClick={() => setShowAddReel(false)}
                   className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-all"
@@ -1045,25 +1021,6 @@ function PartnerDashboard() {
                       onChange={(e) => setNewReel(prev => ({ ...prev, foodname: e.target.value }))}
                       className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/50 focus:outline-none focus:border-white/30"
                       placeholder="Enter food name"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm text-white/80">Price *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={newReel.price}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        if (value === '' || (!isNaN(parseFloat(value)) && parseFloat(value) >= 0)) {
-                          setNewReel(prev => ({ ...prev, price: value }))
-                        }
-                      }}
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/50 focus:outline-none focus:border-white/30"
-                      placeholder="Enter price (e.g., 12.99)"
                       required
                     />
                   </div>

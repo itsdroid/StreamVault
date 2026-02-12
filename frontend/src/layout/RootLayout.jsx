@@ -1,6 +1,9 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ShoppingCart, Search, UserRound, ChefHat, Video, Home, Utensils, LogOut } from 'lucide-react'
+import {
+  Cloud, Search, UserRound, FolderOpen, Video, Home, HardDrive, LogOut,
+  Upload, Share2
+} from 'lucide-react'
 import FogBackground from '../ui/FogBackground.jsx'
 import MobileHeader from '../components/MobileHeader.jsx'
 import MobileNavigation from '../components/MobileNavigation.jsx'
@@ -11,28 +14,25 @@ function RootLayout() {
   const [user, setUser] = useState(null)
   const [userType, setUserType] = useState('user')
   const navigate = useNavigate()
+  const isAdmin = userType === 'partner'
 
   useEffect(() => {
     const userData = localStorage.getItem('user')
     const userTypeData = localStorage.getItem('userType')
-
     if (userData) {
       setUser(JSON.parse(userData))
       setUserType(userTypeData || 'user')
     }
   }, [])
 
-  // Listen for auth events and storage changes
   useEffect(() => {
     const handleAuthChange = (data) => {
       setUser(data.user)
       setUserType(data.userType || 'user')
     }
-
     const handleStorageChange = () => {
       const userData = localStorage.getItem('user')
       const userTypeData = localStorage.getItem('userType')
-
       if (userData) {
         setUser(JSON.parse(userData))
         setUserType(userTypeData || 'user')
@@ -41,13 +41,8 @@ function RootLayout() {
         setUserType('user')
       }
     }
-
-    // Subscribe to auth events
     const unsubscribe = authEvents.subscribe(handleAuthChange)
-
-    // Listen for storage changes (when user logs in/out in another tab)
     window.addEventListener('storage', handleStorageChange)
-
     return () => {
       unsubscribe()
       window.removeEventListener('storage', handleStorageChange)
@@ -60,86 +55,141 @@ function RootLayout() {
     localStorage.removeItem('token')
     setUser(null)
     setUserType('user')
-
-    // Emit auth event to update all components
     authEvents.emit({ user: null, userType: null })
-
     navigate('/auth')
   }
 
+  const storageUsed = 156
+  const storageTotal = 1024
+  const storagePercent = Math.min(100, (storageUsed / storageTotal) * 100)
+
+  const sidebarLinks = [
+    { to: '/', label: isAdmin ? 'My Drive' : 'Home', icon: Home },
+    { to: '/explore', label: 'Browse', icon: Search },
+    { to: '/restaurants', label: 'Collections', icon: FolderOpen },
+    { to: '/videos', label: 'Media', icon: Video },
+    ...(isAdmin ? [{ to: '/partner-dashboard', label: 'Manage', icon: HardDrive }] : []),
+    { to: '/partner', label: 'Partners', icon: Share2 },
+  ]
+
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-950 text-slate-100 relative overflow-hidden">
       <FogBackground />
 
-      {/* Desktop Header */}
-      <header className="hidden lg:block fixed top-0 inset-x-0 z-40">
-        <div className="mx-auto max-w-7xl px-4 py-4">
-          <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between shadow-2xl">
-            <NavLink to="/" className="font-semibold tracking-tight text-white/90 text-lg">
-              Zomato UI
-            </NavLink>
-            <nav className="hidden md:flex items-center gap-6 text-sm">
-              <NavLink to="/explore" className={({ isActive }) => `hover:text-white/90 ${isActive ? 'text-white' : 'text-white/70'}`}>Explore</NavLink>
-              <NavLink to="/restaurants" className={({ isActive }) => `hover:text-white/90 ${isActive ? 'text-white' : 'text-white/70'}`}>Restaurants</NavLink>
-              <NavLink to="/videos" className={({ isActive }) => `hover:text-white/90 ${isActive ? 'text-white' : 'text-white/70'}`}>Videos</NavLink>
-              {userType === 'partner' && (
-                <NavLink to="/partner-dashboard" className={({ isActive }) => `hover:text-white/90 ${isActive ? 'text-white' : 'text-white/70'}`}>Dashboard</NavLink>
-              )}
-              <NavLink to="/partner" className={({ isActive }) => `hover:text-white/90 ${isActive ? 'text-white' : 'text-white/70'}`}>Partner</NavLink>
-            </nav>
-            <div className="flex items-center gap-3">
-              <button className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition">
-                <Search size={16} />
-                <span className="text-xs">Search</span>
-              </button>
-              <NavLink to="/cart" className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10">
-                <ShoppingCart size={18} />
-              </NavLink>
-              {user ? (
-                <>
-                  <NavLink to="/profile" className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10">
-                    <UserRound size={18} />
-                  </NavLink>
-                  <button
-                    onClick={handleLogout}
-                    className="p-2 rounded-xl bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 transition-all"
-                    title="Logout"
-                  >
-                    <LogOut size={18} />
-                  </button>
-                </>
-              ) : (
-                <NavLink to="/auth" className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10">
-                  <UserRound size={18} />
-                </NavLink>
-              )}
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex flex-col fixed left-0 top-0 bottom-0 w-64 z-40 bg-slate-900/80 backdrop-blur-xl border-r border-slate-800">
+        <div className="p-5 border-b border-slate-800">
+          <NavLink to="/" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+              <Cloud size={22} className="text-white" />
             </div>
+            <span className="font-semibold text-lg text-white">CloudDrive</span>
+          </NavLink>
+        </div>
+
+        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+          {sidebarLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                  isActive
+                    ? 'bg-blue-500/15 text-blue-400'
+                    : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                }`
+              }
+            >
+              <link.icon size={18} />
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Storage Bar - Admin only */}
+        {isAdmin && (
+          <div className="p-4 border-t border-slate-800">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs text-slate-500">Storage</span>
+              <span className="text-xs text-slate-400">{storageUsed} / {storageTotal} GB</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${storagePercent}%` }}
+                transition={{ duration: 0.6 }}
+                className="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full"
+              />
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* Desktop Top Bar */}
+      <header className="hidden lg:block fixed top-0 left-64 right-0 z-30 bg-slate-900/60 backdrop-blur-xl border-b border-slate-800">
+        <div className="px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4 flex-1 max-w-xl">
+            <div className="relative flex-1">
+              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input
+                type="text"
+                placeholder="Search videos..."
+                className="w-full pl-10 pr-4 py-2 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50"
+              />
+            </div>
+            {isAdmin && (
+              <NavLink
+                to="/partner-dashboard"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors"
+              >
+                <Upload size={16} />
+                Upload
+              </NavLink>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {user ? (
+              <>
+                <NavLink to="/profile" className="p-2 rounded-lg bg-slate-800/50 border border-slate-700 hover:bg-slate-700/50 transition-colors">
+                  <UserRound size={18} className="text-slate-300" />
+                </NavLink>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-colors"
+                  title="Sign out"
+                >
+                  <LogOut size={18} className="text-red-400" />
+                </button>
+              </>
+            ) : (
+              <NavLink to="/auth" className="p-2 rounded-lg bg-slate-800/50 border border-slate-700 hover:bg-slate-700/50 transition-colors">
+                <UserRound size={18} className="text-slate-300" />
+              </NavLink>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Mobile Header */}
       <MobileHeader />
 
-      <main className="pt-20 lg:pt-28 pb-20 lg:pb-12">
+      <main className="pt-16 lg:pl-64 lg:pt-20 pb-20 lg:pb-8">
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-          className="mx-auto max-w-7xl px-4"
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          className="min-h-[calc(100vh-5rem)] lg:min-h-[calc(100vh-5rem)]"
         >
           <Outlet />
         </motion.div>
       </main>
 
-      {/* Mobile Navigation */}
       <MobileNavigation />
 
-      {/* Desktop Footer */}
-      <footer className="hidden lg:block border-t border-white/10 py-8 mt-12">
-        <div className="mx-auto max-w-7xl px-4 flex items-center justify-between text-xs text-white/60">
-          <span>© 2025 Zomato UI</span>
-          <span className="flex items-center gap-2"><ChefHat size={14} /> Crafted UI</span>
+      <footer className="hidden lg:block border-t border-slate-800 py-6">
+        <div className="ml-64 px-6 flex items-center justify-between text-xs text-slate-500">
+          <span>© 2025 CloudDrive</span>
+          <span className="flex items-center gap-2"><Cloud size={14} /> Video streaming platform</span>
         </div>
       </footer>
     </div>

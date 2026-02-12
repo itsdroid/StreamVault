@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { User, Settings, Heart, Clock, Star, Edit, Camera, LogOut, ChefHat, Utensils } from 'lucide-react'
+import { User, Settings, FolderOpen, Clock, Star, Edit, Camera, LogOut, HardDrive, Share2 } from 'lucide-react'
 import GlassCard from '../ui/GlassCard.jsx'
 import { useNavigate } from 'react-router-dom'
 
@@ -9,17 +9,14 @@ function Profile() {
   const [user, setUser] = useState(null)
   const [userType, setUserType] = useState('user')
   const navigate = useNavigate()
-  
+
   useEffect(() => {
-    // Get user data from localStorage
     const userData = localStorage.getItem('user')
     const userTypeData = localStorage.getItem('userType')
-    
     if (userData) {
       setUser(JSON.parse(userData))
       setUserType(userTypeData || 'user')
     } else {
-      // If no user data, redirect to auth
       navigate('/auth')
     }
   }, [navigate])
@@ -33,22 +30,22 @@ function Profile() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="text-slate-400">Loading...</div>
       </div>
     )
   }
 
-  const orderHistory = [
-    { id: 1, restaurant: 'Tony\'s Pizza', items: 'Pizza Margherita x2', total: 24.99, date: '2 days ago', status: 'Delivered' },
-    { id: 2, restaurant: 'Burger Palace', items: 'Burger Combo', total: 18.50, date: '1 week ago', status: 'Delivered' },
-    { id: 3, restaurant: 'Sakura Sushi', items: 'Sushi Platter', total: 35.00, date: '2 weeks ago', status: 'Delivered' }
+  const transferHistory = [
+    { id: 1, source: 'Project Alpha', items: 'Package x2', date: '2 days ago', status: 'Completed' },
+    { id: 2, source: 'Media Bundle', items: 'Archive', date: '1 week ago', status: 'Completed' },
+    { id: 3, source: 'Design Assets', items: 'Full set', date: '2 weeks ago', status: 'Completed' }
   ]
 
-  const favoriteRestaurants = [
-    { id: 1, name: 'Tony\'s Pizza', rating: 4.8, cuisine: 'Italian', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop' },
-    { id: 2, name: 'Burger Palace', rating: 4.6, cuisine: 'American', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop' },
-    { id: 3, name: 'Sakura Sushi', rating: 4.9, cuisine: 'Japanese', image: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&h=200&fit=crop' }
+  const sharedCollections = [
+    { id: 1, name: 'Project Alpha', rating: 4.8, type: 'Documents', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop' },
+    { id: 2, name: 'Media Bundle', rating: 4.6, type: 'Media', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop' },
+    { id: 3, name: 'Design Assets', rating: 4.9, type: 'Images', image: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&h=200&fit=crop' }
   ]
 
   const partnerStats = {
@@ -59,69 +56,50 @@ function Profile() {
   }
 
   const tabs = userType === 'partner' ? [
-    { id: 'profile', name: 'Profile', icon: User },
-    { id: 'dashboard', name: 'Dashboard', icon: ChefHat },
-    { id: 'orders', name: 'Orders', icon: Clock },
+    { id: 'profile', name: 'Account', icon: User },
+    { id: 'dashboard', name: 'Overview', icon: HardDrive },
+    { id: 'orders', name: 'Transfers', icon: Clock },
     { id: 'settings', name: 'Settings', icon: Settings }
   ] : [
-    { id: 'profile', name: 'Profile', icon: User },
-    { id: 'orders', name: 'Orders', icon: Clock },
-    { id: 'favorites', name: 'Favorites', icon: Heart },
+    { id: 'profile', name: 'Account', icon: User },
+    { id: 'orders', name: 'Transfers', icon: Clock },
+    { id: 'favorites', name: 'Shared', icon: FolderOpen },
     { id: 'settings', name: 'Settings', icon: Settings }
   ]
 
   return (
-    <div className="min-h-screen">
-      {/* Profile Header */}
-      <div className="relative h-64 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl mb-8 overflow-hidden">
-        <div className="absolute inset-0 bg-black/20" />
-        <div className="relative h-full flex items-end p-8">
+    <div className="px-4 lg:px-8 py-6 max-w-5xl mx-auto">
+      <div className="relative h-48 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-xl mb-6 overflow-hidden border border-slate-800">
+        <div className="absolute inset-0 bg-slate-900/20" />
+        <div className="relative h-full flex items-end p-6">
           <div className="flex items-end gap-6">
             <div className="relative">
-              <div className="w-32 h-32 rounded-full bg-white/10 border-4 border-white/20 overflow-hidden">
-                <img 
-                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=face" 
-                  alt="Profile" 
+              <div className="w-24 h-24 rounded-full bg-slate-800 border-2 border-slate-700 overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=face"
+                  alt="Profile"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <button className="absolute bottom-2 right-2 p-2 rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-all">
-                <Camera size={16} className="text-white" />
+              <button className="absolute bottom-0 right-0 p-1.5 rounded-full bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-colors">
+                <Camera size={14} className="text-slate-400" />
               </button>
             </div>
-            <div className="text-white mb-4">
-              <h1 className="text-3xl font-bold mb-2">{user.name}</h1>
-              <p className="text-white/80 mb-4">{user.email}</p>
-              <div className="flex items-center gap-6 text-sm">
+            <div className="mb-2">
+              <h1 className="text-2xl font-bold text-slate-200">{user.name}</h1>
+              <p className="text-slate-500">{user.email}</p>
+              <div className="flex items-center gap-4 mt-3 text-sm text-slate-400">
                 {userType === 'partner' ? (
                   <>
-                    <div className="flex items-center gap-1">
-                      <Utensils size={16} />
-                      <span>{partnerStats.totalFoods} foods</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Star size={16} />
-                      <span>{partnerStats.averageRating} rating</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock size={16} />
-                      <span>{partnerStats.totalOrders} orders</span>
-                    </div>
+                    <span className="flex items-center gap-1"><Share2 size={14} /> {partnerStats.totalFoods} items</span>
+                    <span className="flex items-center gap-1"><Star size={14} /> {partnerStats.averageRating}</span>
+                    <span className="flex items-center gap-1"><Clock size={14} /> {partnerStats.totalOrders} transfers</span>
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center gap-1">
-                      <Clock size={16} />
-                      <span>45 orders</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Heart size={16} />
-                      <span>12 favorites</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Star size={16} />
-                      <span>$1250 spent</span>
-                    </div>
+                    <span className="flex items-center gap-1"><Clock size={14} /> 45 transfers</span>
+                    <span className="flex items-center gap-1"><FolderOpen size={14} /> 12 shared</span>
+                    <span className="flex items-center gap-1"><HardDrive size={14} /> 156 GB used</span>
                   </>
                 )}
               </div>
@@ -130,240 +108,158 @@ function Profile() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 mb-8 overflow-x-auto">
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl whitespace-nowrap transition-all ${
-              activeTab === tab.id 
-                ? 'bg-white/20 text-white' 
-                : 'bg-white/5 text-white/70 hover:bg-white/10'
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-all ${
+              activeTab === tab.id
+                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                : 'bg-slate-800/50 text-slate-500 border border-slate-700 hover:bg-slate-700/50'
             }`}
           >
             <tab.icon size={18} />
-            <span>{tab.name}</span>
+            {tab.name}
           </button>
         ))}
       </div>
 
-      {/* Profile Tab */}
       {activeTab === 'profile' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <GlassCard className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Personal Information</h3>
+            <h3 className="text-lg font-semibold text-slate-200 mb-4">Account Info</h3>
             <div className="space-y-4">
               <div>
-                <label className="text-white/70 text-sm">Full Name</label>
+                <label className="text-slate-500 text-sm">Name</label>
                 <div className="flex items-center gap-2 mt-1">
                   <input
                     type="text"
                     value={user.name}
                     readOnly
-                    className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-white/30"
+                    className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-200 text-sm"
                   />
-                  <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">
-                    <Edit size={16} />
+                  <button className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-600/50">
+                    <Edit size={16} className="text-slate-400" />
                   </button>
                 </div>
               </div>
               <div>
-                <label className="text-white/70 text-sm">Email</label>
+                <label className="text-slate-500 text-sm">Email</label>
                 <div className="flex items-center gap-2 mt-1">
                   <input
                     type="email"
                     value={user.email}
                     readOnly
-                    className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-white/30"
+                    className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-200 text-sm"
                   />
-                  <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">
-                    <Edit size={16} />
+                  <button className="p-2 rounded-lg bg-slate-700/50 hover:bg-slate-600/50">
+                    <Edit size={16} className="text-slate-400" />
                   </button>
                 </div>
               </div>
-              {userType === 'partner' && (
-                <>
-                  <div>
-                    <label className="text-white/70 text-sm">Contact Name</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <input
-                        type="text"
-                        value={user.contactName || ''}
-                        readOnly
-                        className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-white/30"
-                      />
-                      <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">
-                        <Edit size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-white/70 text-sm">Phone</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <input
-                        type="tel"
-                        value={user.phone || ''}
-                        readOnly
-                        className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-white/30"
-                      />
-                      <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">
-                        <Edit size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-white/70 text-sm">Address</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <input
-                        type="text"
-                        value={user.address || ''}
-                        readOnly
-                        className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-white/30"
-                      />
-                      <button className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">
-                        <Edit size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
             </div>
           </GlassCard>
 
           <GlassCard className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Account Stats</h3>
-            <div className="space-y-4">
-              {userType === 'partner' ? (
-                <>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Total Orders</span>
-                    <span className="text-xl font-bold">{partnerStats.totalOrders}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Total Revenue</span>
-                    <span className="text-xl font-bold">${partnerStats.totalRevenue}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Average Rating</span>
-                    <span className="text-xl font-bold">{partnerStats.averageRating}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Total Foods</span>
-                    <span className="text-xl font-bold">{partnerStats.totalFoods}</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Total Orders</span>
-                    <span className="text-xl font-bold">45</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Favorite Restaurants</span>
-                    <span className="text-xl font-bold">12</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Total Spent</span>
-                    <span className="text-xl font-bold">$1250</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-white/5">
-                    <span className="text-white/70">Member Since</span>
-                    <span className="text-xl font-bold">Jan 2024</span>
-                  </div>
-                </>
-              )}
+            <h3 className="text-lg font-semibold text-slate-200 mb-4">Usage</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/30">
+                <span className="text-slate-500">Storage used</span>
+                <span className="font-semibold text-slate-200">156 GB</span>
+              </div>
+              <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/30">
+                <span className="text-slate-500">Transfers</span>
+                <span className="font-semibold text-slate-200">45</span>
+              </div>
+              <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/30">
+                <span className="text-slate-500">Shared items</span>
+                <span className="font-semibold text-slate-200">12</span>
+              </div>
             </div>
           </GlassCard>
         </div>
       )}
 
-      {/* Dashboard Tab (Partner only) */}
       {activeTab === 'dashboard' && userType === 'partner' && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <GlassCard className="p-6">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <GlassCard className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Total Orders</p>
-                  <p className="text-2xl font-bold">{partnerStats.totalOrders}</p>
+                  <p className="text-slate-500 text-sm">Transfers</p>
+                  <p className="text-xl font-bold text-slate-200">{partnerStats.totalOrders}</p>
                 </div>
-                <div className="p-3 rounded-full bg-blue-500/20">
-                  <Clock size={24} className="text-blue-400" />
+                <div className="p-2.5 rounded-lg bg-blue-500/20">
+                  <Clock size={20} className="text-blue-400" />
                 </div>
               </div>
             </GlassCard>
-
-            <GlassCard className="p-6">
+            <GlassCard className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Total Revenue</p>
-                  <p className="text-2xl font-bold">${partnerStats.totalRevenue}</p>
+                  <p className="text-slate-500 text-sm">Revenue (₹399/user)</p>
+                  <p className="text-xl font-bold text-slate-200">₹{399 * partnerStats.totalOrders}</p>
                 </div>
-                <div className="p-3 rounded-full bg-green-500/20">
-                  <Star size={24} className="text-green-400" />
+                <div className="p-2.5 rounded-lg bg-emerald-500/20">
+                  <Star size={20} className="text-emerald-400" />
                 </div>
               </div>
             </GlassCard>
-
-            <GlassCard className="p-6">
+            <GlassCard className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Average Rating</p>
-                  <p className="text-2xl font-bold">{partnerStats.averageRating}</p>
+                  <p className="text-slate-500 text-sm">Rating</p>
+                  <p className="text-xl font-bold text-slate-200">{partnerStats.averageRating}</p>
                 </div>
-                <div className="p-3 rounded-full bg-yellow-500/20">
-                  <Star size={24} className="text-yellow-400" />
+                <div className="p-2.5 rounded-lg bg-amber-500/20">
+                  <Star size={20} className="text-amber-400" />
                 </div>
               </div>
             </GlassCard>
-
-            <GlassCard className="p-6">
+            <GlassCard className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Total Foods</p>
-                  <p className="text-2xl font-bold">{partnerStats.totalFoods}</p>
+                  <p className="text-slate-500 text-sm">Items</p>
+                  <p className="text-xl font-bold text-slate-200">{partnerStats.totalFoods}</p>
                 </div>
-                <div className="p-3 rounded-full bg-purple-500/20">
-                  <Utensils size={24} className="text-purple-400" />
+                <div className="p-2.5 rounded-lg bg-purple-500/20">
+                  <FolderOpen size={20} className="text-purple-400" />
                 </div>
               </div>
             </GlassCard>
           </div>
-
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             <button
               onClick={() => navigate('/partner-dashboard')}
-              className="px-6 py-3 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all"
+              className="px-5 py-2.5 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-200 text-sm font-medium"
             >
-              Manage Foods
+              Manage Items
             </button>
             <button
               onClick={() => navigate('/partner-dashboard')}
-              className="px-6 py-3 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all"
+              className="px-5 py-2.5 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-200 text-sm font-medium"
             >
-              View Analytics
+              Analytics
             </button>
           </div>
         </div>
       )}
 
-      {/* Orders Tab */}
       {activeTab === 'orders' && (
         <div className="space-y-4">
-          {orderHistory.map((order) => (
-            <GlassCard key={order.id} className="p-6">
+          {transferHistory.map((order) => (
+            <GlassCard key={order.id} className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold">{order.restaurant}</h3>
-                  <p className="text-white/70">{order.items}</p>
-                  <p className="text-white/60 text-sm">{order.date}</p>
+                  <h3 className="font-medium text-slate-200">{order.source}</h3>
+                  <p className="text-slate-500 text-sm">{order.items}</p>
+                  <p className="text-slate-600 text-xs">{order.date}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-bold">${order.total}</p>
-                  <span className={`px-3 py-1 rounded-full text-sm ${
-                    order.status === 'Delivered' ? 'bg-green-500/20 text-green-400' :
-                    order.status === 'Preparing' ? 'bg-yellow-500/20 text-yellow-400' :
+                  <span className={`px-2.5 py-1 rounded-md text-xs ${
+                    order.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-400' :
+                    order.status === 'Processing' ? 'bg-amber-500/20 text-amber-400' :
                     'bg-blue-500/20 text-blue-400'
                   }`}>
                     {order.status}
@@ -375,23 +271,22 @@ function Profile() {
         </div>
       )}
 
-      {/* Favorites Tab (User only) */}
       {activeTab === 'favorites' && userType === 'user' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {favoriteRestaurants.map((restaurant) => (
-            <GlassCard key={restaurant.id} className="p-6">
-              <div className="aspect-video rounded-xl bg-white/5 mb-4 overflow-hidden">
-                <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+          {sharedCollections.map((item) => (
+            <GlassCard key={item.id} variant="file" className="p-5">
+              <div className="aspect-video rounded-lg bg-slate-800 mb-4 overflow-hidden">
+                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">{restaurant.name}</h3>
-              <p className="text-white/70 text-sm mb-2">{restaurant.cuisine}</p>
+              <h3 className="font-medium text-slate-200 mb-1">{item.name}</h3>
+              <p className="text-slate-500 text-sm mb-3">{item.type}</p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1">
-                  <Star size={16} className="text-yellow-400 fill-current" />
-                  <span className="text-sm">{restaurant.rating}</span>
+                  <Star size={14} className="text-amber-400 fill-current" />
+                  <span className="text-sm text-slate-400">{item.rating}</span>
                 </div>
-                <button className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all text-sm">
-                  View Menu
+                <button className="px-3 py-1.5 rounded-lg bg-slate-700/50 hover:bg-slate-600/50 text-slate-300 text-sm">
+                  Open
                 </button>
               </div>
             </GlassCard>
@@ -399,38 +294,35 @@ function Profile() {
         </div>
       )}
 
-      {/* Settings Tab */}
       {activeTab === 'settings' && (
         <div className="space-y-6">
           <GlassCard className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Notification Settings</h3>
+            <h3 className="text-lg font-semibold text-slate-200 mb-4">Notifications</h3>
             <div className="space-y-4">
               <label className="flex items-center justify-between">
-                <span>Order Updates</span>
-                <input type="checkbox" defaultChecked className="w-4 h-4 rounded bg-white/5 border border-white/10" />
+                <span className="text-slate-300">Transfer updates</span>
+                <input type="checkbox" defaultChecked className="w-4 h-4 rounded bg-slate-800 border-slate-600" />
               </label>
               <label className="flex items-center justify-between">
-                <span>Promotional Emails</span>
-                <input type="checkbox" className="w-4 h-4 rounded bg-white/5 border border-white/10" />
+                <span className="text-slate-300">Promotions</span>
+                <input type="checkbox" className="w-4 h-4 rounded bg-slate-800 border-slate-600" />
               </label>
               <label className="flex items-center justify-between">
-                <span>SMS Notifications</span>
-                <input type="checkbox" defaultChecked className="w-4 h-4 rounded bg-white/5 border border-white/10" />
+                <span className="text-slate-300">SMS alerts</span>
+                <input type="checkbox" defaultChecked className="w-4 h-4 rounded bg-slate-800 border-slate-600" />
               </label>
             </div>
           </GlassCard>
 
           <GlassCard className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Account Actions</h3>
-            <div className="space-y-4">
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 p-4 rounded-lg bg-red-500/20 hover:bg-red-500/30 transition-all text-red-400"
-              >
-                <LogOut size={20} />
-                <span>Logout</span>
-              </button>
-            </div>
+            <h3 className="text-lg font-semibold text-slate-200 mb-4">Account</h3>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 p-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 transition-colors"
+            >
+              <LogOut size={20} />
+              Sign out
+            </button>
           </GlassCard>
         </div>
       )}

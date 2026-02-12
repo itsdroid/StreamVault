@@ -4,7 +4,6 @@ import RootLayout from './layout/RootLayout.jsx'
 import Home from './pages/Home.jsx'
 import Explore from './pages/Explore.jsx'
 import Restaurants from './pages/Restaurants.jsx'
-import Cart from './pages/Cart.jsx'
 import Auth from './pages/Auth.jsx'
 import Partner from './pages/Partner.jsx'
 import PartnerDashboard from './pages/PartnerDashboard.jsx'
@@ -19,7 +18,6 @@ function App() {
         <Route index element={<Home />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/restaurants" element={<Restaurants />} />
-        <Route path="/cart" element={<Cart />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/partner" element={<Partner />} />
         <Route path="/partner-dashboard" element={<PartnerDashboard />} />
