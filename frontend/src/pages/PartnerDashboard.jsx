@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Plus, Edit, Trash2, Eye, Star, Clock, DollarSign, Upload, X, Video, Image, Save, Building2, Hash, MapPin } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Star, Clock, DollarSign, Upload, X, Video, Image, Save, Building2, Hash, MapPin, CheckCircle, XCircle, Users, RefreshCw } from 'lucide-react'
 import GlassCard from '../ui/GlassCard.jsx'
 import api from '../utils/api'
 
@@ -16,6 +16,11 @@ function PartnerDashboard() {
   const [partnerProfile, setPartnerProfile] = useState(null)
   const [dashboardStats, setDashboardStats] = useState(null)
   const [recentOrders, setRecentOrders] = useState([])
+  const [pendingSubscriptions, setPendingSubscriptions] = useState([])
+  const [allSubscriptions, setAllSubscriptions] = useState([])
+  const [subLoading, setSubLoading] = useState(false)
+  const [rejectReasonId, setRejectReasonId] = useState(null)
+  const [rejectReason, setRejectReason] = useState('')
   const [newFood, setNewFood] = useState({
     foodname: '',
     description: '',
@@ -67,26 +72,8 @@ function PartnerDashboard() {
     fetchFoodItems()
     fetchPartnerProfile()
     fetchDashboardStats()
-    testAuth()
+    fetchSubscriptions()
   }, [])
-
-  const testAuth = async () => {
-    try {
-      const token = localStorage.getItem('token')
-      console.log('Current token:', token)
-
-      // Test partner auth specifically
-      const partnerResponse = await api.get('/test-partner-auth', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      })
-      console.log('Partner auth test response:', partnerResponse.data)
-
-    } catch (error) {
-      console.error('Partner auth test error:', error.response?.data || error.message)
-    }
-  }
 
   const fetchFoodItems = async () => {
     try {
@@ -94,45 +81,7 @@ function PartnerDashboard() {
       setFoodItems(response.data.foodItems || [])
     } catch (error) {
       console.error('Error fetching food items:', error)
-      // Mock data for testing
-      setFoodItems([
-        {
-          id: 1,
-          foodname: 'Pizza Margherita',
-          price: 12.99,
-          category: 'Pizza',
-          rating: 4.8,
-          orders: 45,
-          image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop',
-          isAvailable: true,
-          description: 'Classic Italian pizza with fresh mozzarella and basil',
-          ingredients: 'Fresh mozzarella, tomato sauce, basil, olive oil'
-        },
-        {
-          id: 2,
-          foodname: 'Burger Deluxe',
-          price: 15.99,
-          category: 'Burger',
-          rating: 4.6,
-          orders: 32,
-          image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop',
-          isAvailable: true,
-          description: 'Beef patty with cheese, lettuce, tomato, and special sauce',
-          ingredients: 'Beef patty, cheese, lettuce, tomato, special sauce, bun'
-        },
-        {
-          id: 3,
-          foodname: 'Pasta Carbonara',
-          price: 18.99,
-          category: 'Pasta',
-          rating: 4.9,
-          orders: 28,
-          image: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=300&h=200&fit=crop',
-          isAvailable: false,
-          description: 'Creamy pasta with eggs, cheese, and pancetta',
-          ingredients: 'Pasta, eggs, parmesan cheese, pancetta, black pepper'
-        }
-      ])
+      setFoodItems([])
     }
   }
 
@@ -162,13 +111,6 @@ function PartnerDashboard() {
       setRecentOrders(response.data.recentOrders || [])
     } catch (error) {
       console.error('Error fetching dashboard stats:', error)
-      // Use mock data as fallback
-      setDashboardStats({
-        totalOrders: 156,
-        totalRevenue: 12500,
-        averageRating: 4.8,
-        totalFoods: 24
-      })
     }
   }
 
@@ -351,8 +293,57 @@ function PartnerDashboard() {
     }
   }
 
+  const fetchSubscriptions = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      const [pendingRes, allRes] = await Promise.all([
+        api.get('/subscription/pending', { headers: { 'Authorization': `Bearer ${token}` } }),
+        api.get('/subscription/all', { headers: { 'Authorization': `Bearer ${token}` } })
+      ])
+      setPendingSubscriptions(pendingRes.data.subscriptions || [])
+      setAllSubscriptions(allRes.data.subscriptions || [])
+    } catch (error) {
+      console.error('Error fetching subscriptions:', error)
+    }
+  }
+
+  const handleApproveSubscription = async (subId) => {
+    setSubLoading(true)
+    try {
+      const token = localStorage.getItem('token')
+      await api.patch(`/subscription/${subId}/approve`, {}, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      fetchSubscriptions()
+    } catch (error) {
+      console.error('Error approving subscription:', error)
+      alert(error.response?.data?.message || 'Failed to approve')
+    } finally {
+      setSubLoading(false)
+    }
+  }
+
+  const handleRejectSubscription = async (subId) => {
+    setSubLoading(true)
+    try {
+      const token = localStorage.getItem('token')
+      await api.patch(`/subscription/${subId}/reject`, { reason: rejectReason || 'Payment could not be verified' }, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      setRejectReasonId(null)
+      setRejectReason('')
+      fetchSubscriptions()
+    } catch (error) {
+      console.error('Error rejecting subscription:', error)
+      alert(error.response?.data?.message || 'Failed to reject')
+    } finally {
+      setSubLoading(false)
+    }
+  }
+
   const tabs = [
     { id: 'dashboard', name: 'Overview', icon: '📊' },
+    { id: 'subscriptions', name: 'Subscriptions', icon: '💳' },
     { id: 'restaurant', name: 'Collection', icon: '🏪' },
     { id: 'foods', name: 'Items', icon: '📁' },
     { id: 'reels', name: 'Media', icon: '🎬' },
@@ -682,6 +673,188 @@ function PartnerDashboard() {
                 </GlassCard>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Subscriptions Tab */}
+        {activeTab === 'subscriptions' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
+                <Users size={22} className="text-violet-400" />
+                Subscription Requests
+              </h2>
+              <button
+                onClick={fetchSubscriptions}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-300 text-sm transition-all"
+              >
+                <RefreshCw size={16} />
+                Refresh
+              </button>
+            </div>
+
+            {/* Stats Row */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <GlassCard className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-slate-500 text-sm">Pending</p>
+                    <p className="text-2xl font-bold text-amber-400">{pendingSubscriptions.length}</p>
+                  </div>
+                  <Clock size={24} className="text-amber-400/50" />
+                </div>
+              </GlassCard>
+              <GlassCard className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-slate-500 text-sm">Approved</p>
+                    <p className="text-2xl font-bold text-emerald-400">{allSubscriptions.filter(s => s.status === 'approved').length}</p>
+                  </div>
+                  <CheckCircle size={24} className="text-emerald-400/50" />
+                </div>
+              </GlassCard>
+              <GlassCard className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-slate-500 text-sm">Total Revenue</p>
+                    <p className="text-2xl font-bold text-slate-200">₹{allSubscriptions.filter(s => s.status === 'approved').length * 399}</p>
+                  </div>
+                  <DollarSign size={24} className="text-green-400/50" />
+                </div>
+              </GlassCard>
+            </div>
+
+            {/* Pending Subscriptions */}
+            <div>
+              <h3 className="text-lg font-semibold text-slate-200 mb-4">Pending Approval</h3>
+              {pendingSubscriptions.length === 0 ? (
+                <GlassCard className="p-8 text-center">
+                  <CheckCircle size={40} className="text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-500">No pending subscription requests</p>
+                </GlassCard>
+              ) : (
+                <div className="space-y-4">
+                  {pendingSubscriptions.map((sub) => (
+                    <GlassCard key={sub._id} className="p-5">
+                      <div className="flex flex-col lg:flex-row gap-4">
+                        {/* Screenshot */}
+                        <div className="w-full lg:w-48 shrink-0">
+                          <a href={sub.screenshotUrl} target="_blank" rel="noopener noreferrer">
+                            <img
+                              src={sub.screenshotUrl}
+                              alt="Payment screenshot"
+                              className="w-full h-40 object-contain rounded-lg bg-slate-800/50 border border-slate-700 hover:border-violet-500/50 transition-colors cursor-pointer"
+                            />
+                          </a>
+                        </div>
+
+                        {/* Details */}
+                        <div className="flex-1 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="text-slate-200 font-semibold">{sub.user?.name || 'Unknown User'}</h4>
+                              <p className="text-slate-500 text-sm">{sub.user?.email || ''}</p>
+                            </div>
+                            <span className="px-3 py-1 rounded-full text-xs bg-amber-500/20 text-amber-400 font-medium">Pending</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-2.5 rounded-lg bg-slate-800/50 border border-slate-700">
+                              <p className="text-slate-500 text-xs">UTR Code</p>
+                              <p className="text-slate-300 font-mono text-sm">{sub.utrCode}</p>
+                            </div>
+                            <div className="p-2.5 rounded-lg bg-slate-800/50 border border-slate-700">
+                              <p className="text-slate-500 text-xs">Amount</p>
+                              <p className="text-slate-300 font-semibold">₹{sub.amount}</p>
+                            </div>
+                          </div>
+
+                          <p className="text-slate-600 text-xs">
+                            Submitted: {new Date(sub.createdAt).toLocaleString()}
+                          </p>
+
+                          {/* Reject reason input */}
+                          {rejectReasonId === sub._id && (
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={rejectReason}
+                                onChange={(e) => setRejectReason(e.target.value)}
+                                placeholder="Rejection reason (optional)"
+                                className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 text-sm focus:outline-none focus:border-red-500/50"
+                              />
+                              <button
+                                onClick={() => handleRejectSubscription(sub._id)}
+                                disabled={subLoading}
+                                className="px-4 py-2 rounded-lg bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 text-red-400 text-sm font-medium transition-all disabled:opacity-50"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                onClick={() => { setRejectReasonId(null); setRejectReason(''); }}
+                                className="px-3 py-2 rounded-lg bg-slate-700/50 border border-slate-600 hover:bg-slate-600/50 text-slate-400 text-sm transition-all"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+
+                          {/* Action buttons */}
+                          {rejectReasonId !== sub._id && (
+                            <div className="flex gap-3">
+                              <button
+                                onClick={() => handleApproveSubscription(sub._id)}
+                                disabled={subLoading}
+                                className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 hover:bg-emerald-500/30 text-emerald-400 text-sm font-medium transition-all disabled:opacity-50"
+                              >
+                                <CheckCircle size={16} />
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => setRejectReasonId(sub._id)}
+                                disabled={subLoading}
+                                className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 text-red-400 text-sm font-medium transition-all disabled:opacity-50"
+                              >
+                                <XCircle size={16} />
+                                Reject
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </GlassCard>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* All Subscriptions History */}
+            {allSubscriptions.filter(s => s.status !== 'pending').length > 0 && (
+              <div>
+                <h3 className="text-lg font-semibold text-slate-200 mb-4">History</h3>
+                <GlassCard className="p-4">
+                  <div className="space-y-3">
+                    {allSubscriptions.filter(s => s.status !== 'pending').map((sub) => (
+                      <div key={sub._id} className="flex items-center justify-between p-3 rounded-xl bg-slate-800/30">
+                        <div>
+                          <p className="text-slate-200 font-medium text-sm">{sub.user?.name || 'Unknown'}</p>
+                          <p className="text-slate-500 text-xs">{sub.user?.email} • UTR: {sub.utrCode}</p>
+                        </div>
+                        <div className="text-right">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${sub.status === 'approved'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-red-500/20 text-red-400'
+                            }`}>
+                            {sub.status === 'approved' ? 'Approved' : 'Rejected'}
+                          </span>
+                          <p className="text-slate-600 text-xs mt-1">{new Date(sub.updatedAt).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              </div>
+            )}
           </div>
         )}
       </div>

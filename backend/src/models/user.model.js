@@ -30,7 +30,16 @@ const userSchema = new mongoose.Schema(
                 type: Number,
                 default: 1
             }
-        }]
+        }],
+        profilePicture: {
+            type: String,
+            default: ''
+        },
+        subscriptionStatus: {
+            type: String,
+            enum: ['none', 'pending', 'approved', 'rejected'],
+            default: 'none'
+        }
     },
     {
         timestamps: true

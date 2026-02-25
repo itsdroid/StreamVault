@@ -1,8 +1,8 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Cloud, Search, UserRound, FolderOpen, Video, Home, HardDrive, LogOut,
-  Upload, Share2
+  Upload
 } from 'lucide-react'
 import FogBackground from '../ui/FogBackground.jsx'
 import MobileHeader from '../components/MobileHeader.jsx'
@@ -14,6 +14,7 @@ function RootLayout() {
   const [user, setUser] = useState(null)
   const [userType, setUserType] = useState('user')
   const navigate = useNavigate()
+  const location = useLocation()
   const isAdmin = userType === 'partner'
 
   useEffect(() => {
@@ -49,6 +50,21 @@ function RootLayout() {
     }
   }, [])
 
+  // Subscription gating: redirect regular users without approved subscription
+  useEffect(() => {
+    const allowedPaths = ['/auth', '/subscription', '/cp-admin']
+    if (
+      user &&
+      userType === 'user' &&
+      !allowedPaths.includes(location.pathname)
+    ) {
+      const subStatus = JSON.parse(localStorage.getItem('user') || '{}').subscriptionStatus
+      if (subStatus !== 'approved') {
+        navigate('/subscription', { replace: true })
+      }
+    }
+  }, [user, userType, location.pathname, navigate])
+
   const handleLogout = () => {
     localStorage.removeItem('user')
     localStorage.removeItem('userType')
@@ -64,12 +80,11 @@ function RootLayout() {
   const storagePercent = Math.min(100, (storageUsed / storageTotal) * 100)
 
   const sidebarLinks = [
-    { to: '/', label: isAdmin ? 'My Drive' : 'Home', icon: Home },
+    { to: '/', label: isAdmin ? 'Dashboard' : 'Home', icon: Home },
     { to: '/explore', label: 'Browse', icon: Search },
     { to: '/restaurants', label: 'Collections', icon: FolderOpen },
     { to: '/videos', label: 'Media', icon: Video },
     ...(isAdmin ? [{ to: '/partner-dashboard', label: 'Manage', icon: HardDrive }] : []),
-    { to: '/partner', label: 'Partners', icon: Share2 },
   ]
 
   return (
@@ -93,10 +108,9 @@ function RootLayout() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                  isActive
-                    ? 'bg-blue-500/15 text-blue-400'
-                    : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive
+                  ? 'bg-blue-500/15 text-blue-400'
+                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
                 }`
               }
             >

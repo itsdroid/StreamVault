@@ -22,7 +22,27 @@ function VideoFeed() {
   // Fetch food partner videos from backend
   useEffect(() => {
     fetchVideos()
+    fetchUserInteractions()
   }, [])
+
+  const fetchUserInteractions = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) return
+      const response = await api.get('/user/interactions', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      const { likedItems, savedItems } = response.data
+      if (likedItems) {
+        setLikedVideos(new Set(likedItems.map(item => item._id)))
+      }
+      if (savedItems) {
+        setSavedVideos(new Set(savedItems.map(item => item._id)))
+      }
+    } catch (error) {
+      // Silently fail - user just won't see pre-populated likes
+    }
+  }
 
   const fetchVideos = async () => {
     try {

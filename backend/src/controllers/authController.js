@@ -74,6 +74,8 @@ async function loginUser(req, res) {
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                profilePicture: user.profilePicture || '',
+                subscriptionStatus: user.subscriptionStatus || 'none',
             },
             token: token
         });
@@ -133,30 +135,31 @@ async function registerFoodPartner(req, res) {
 
 async function loginFoodPartner(req, res) {
     try {
-        console.log('loginFoodPartner called with:', req.body);
-        const { email, password } = req.body;
+        const { email, password, adminCode } = req.body;
+
+        // Verify admin code
+        const ADMIN_CODE = process.env.ADMIN_CODE;
+        if (!adminCode || adminCode !== ADMIN_CODE) {
+            return res.status(403).json({ message: "Invalid admin code" });
+        }
 
         const foodPartner = await FoodPartner.findOne({ email });
-        console.log('Food partner found:', !!foodPartner);
 
         if (!foodPartner) {
-            return res.status(400).json({ message: "Food partner not found. Please register first." });
+            return res.status(400).json({ message: "Admin account not found." });
         }
 
         const isMatch = await bcrypt.compare(password, foodPartner.password);
-        console.log('Password match:', isMatch);
 
         if (!isMatch) {
-            return res.status(400).json({ message: "Invalid password" });
+            return res.status(400).json({ message: "Invalid credentials" });
         }
 
-        console.log('JWT_KEY:', JWT_KEY ? 'exists' : 'missing');
         const token = jwt.sign({ id: foodPartner._id }, JWT_KEY);
-        console.log('Token generated:', token ? token.substring(0, 20) + '...' : 'none');
 
         res.cookie("token", token, {
-            httpOnly: true, // prevents access from JS (protects from XSS)
-            secure: false,  // set true if using HTTPS
+            httpOnly: true,
+            secure: false,
             sameSite: "strict",
         });
 
@@ -306,6 +309,54 @@ async function getPartnerProfile(req, res) {
     }
 }
 
+// =====================update profile picture ====================
+async function updateProfilePicture(req, res) {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ message: "Authentication required" });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ message: "No image file provided" });
+        }
+
+        let imageUrl = '';
+        try {
+            const uploadResult = await storageService.uploadFile(req.file.buffer, `avatar_${uuid()}`);
+            imageUrl = uploadResult.url;
+        } catch (uploadErr) {
+            console.error('Profile picture upload error:', uploadErr);
+            return res.status(500).json({ message: 'Failed to upload image. Please try again.' });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { profilePicture: imageUrl },
+            { new: true }
+        ).select('-password');
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        res.status(200).json({
+            message: "Profile picture updated successfully",
+            profilePicture: imageUrl,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                profilePicture: user.profilePicture,
+                subscriptionStatus: user.subscriptionStatus || 'none',
+            }
+        });
+    } catch (err) {
+        console.error('Update profile picture error:', err);
+        res.status(500).json({ message: "Failed to update profile picture" });
+    }
+}
+
 module.exports = {
     registerUser,
     loginUser,
@@ -316,4 +367,5 @@ module.exports = {
     registerRestaurant,
     getPartnerProfile,
     listRestaurants,
+    updateProfilePicture,
 };

@@ -12,6 +12,7 @@ const upload = multer({
 router.post('/user/register', authController.registerUser);
 router.post('/user/login', authController.loginUser);
 router.post('/user/logout', authController.logoutUser);
+router.post('/user/profile-picture', upload.single('profilePicture'), require('../middleware/authMiddleware').authMiddleware, authController.updateProfilePicture);
 
 //======== foodPartner auth APIs ===================
 router.post('/foodPartner/login', authController.loginFoodPartner);
